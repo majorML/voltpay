@@ -103,7 +103,7 @@ export default function CheckoutPage({
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
-              <span className="text-white font-bold text-xs">F</span>
+              <span className="text-[#07080A] font-bold text-xs">F</span>
             </div>
             <span className="font-semibold text-sm">FrankenPay Checkout</span>
           </div>
@@ -242,7 +242,7 @@ export default function CheckoutPage({
                 whileTap={{ scale: 0.985 }}
                 onClick={handlePay}
                 disabled={status === "processing"}
-                className="w-full py-3 bg-accent hover:bg-accent-hover disabled:opacity-60 text-white text-sm font-medium rounded-button transition-colors"
+                className="w-full py-3 bg-accent hover:bg-accent-hover disabled:opacity-60 text-[#07080A] text-sm font-semibold rounded-button transition-colors"
               >
                 {status === "processing"
                   ? `Confirming on ${activeChain.name}...`

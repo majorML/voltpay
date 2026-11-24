@@ -8,18 +8,18 @@ No playful gradients. No cartoon icons. No "AI slop" cookie-cutter layouts.
 ## Color Palette
 
 ### Primary
-- Background: `#0A0A0A` (near-black)
-- Surface: `#141414` (card/panel backgrounds)
-- Surface Elevated: `#1A1A1A` (hover states, modals)
-- Border: `#262626` (subtle dividers)
-- Border Active: `#404040` (focused inputs)
+- Background: `#07080A` (deep obsidian)
+- Surface: `#101114` (carbon panel)
+- Surface Elevated: `#17191E` (hover states, modals)
+- Border: `#22242A` (hairline dividers)
+- Border Active: `#363942` (focused inputs)
 
 ### Accent
-- Primary: `#635BFF` (Stripe-inspired indigo — CTAs, active states)
-- Primary Hover: `#7A73FF`
-- Success: `#30D158` (confirmed payments, positive amounts)
-- Warning: `#FFD60A` (pending states)
-- Error: `#FF453A` (failed payments, errors)
+- Primary: `#00D68F` (Signal Emerald — CTAs, active states, settled status; zero generic AI purple)
+- Primary Hover: `#1AE5A0`
+- Success: `#00D68F`
+- Warning: `#F5A623`
+- Error: `#FF4D4F`
 
 ### Text
 - Primary: `#FAFAFA` (headings, amounts)

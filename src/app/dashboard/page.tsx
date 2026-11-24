@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import type { DashboardSummary, Invoice, Withdrawal } from "@/lib/payments/types";
 import { formatUSD, statusColor } from "@/lib/payments/types";
 import { CHAINS, ChainId } from "@/lib/chains/config";
+import { AnimatedUSD } from "@/components/AnimatedNumber";
 import Link from "next/link";
 
 type Tab = "overview" | "invoices" | "withdrawals";
@@ -121,7 +122,7 @@ export default function DashboardPage() {
       <aside className="w-[240px] border-r border-border p-6 flex flex-col gap-6 shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-            <span className="text-white font-bold text-sm">F</span>
+            <span className="text-[#07080A] font-bold text-sm">F</span>
           </div>
           <span className="font-semibold">FrankenPay</span>
         </div>
@@ -197,7 +198,7 @@ export default function DashboardPage() {
                   setCreatedLink(null);
                   setShowNewLink(true);
                 }}
-                className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-button transition-colors"
+                className="px-4 py-2 bg-accent hover:bg-accent-hover text-[#07080A] text-sm font-semibold rounded-button transition-colors"
               >
                 + New Payment Link
               </motion.button>
@@ -208,22 +209,22 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
               label="Total Revenue"
-              value={formatUSD(summary.total_revenue_cents)}
+              cents={summary.total_revenue_cents}
               color="text-success"
             />
             <StatCard
               label="Pending"
-              value={formatUSD(summary.pending_cents)}
+              cents={summary.pending_cents}
               color="text-warning"
             />
             <StatCard
               label="Available Balance"
-              value={formatUSD(summary.available_balance_cents)}
+              cents={summary.available_balance_cents}
               color="text-text-primary"
             />
             <StatCard
               label="Transactions"
-              value={String(summary.total_transactions)}
+              rawValue={String(summary.total_transactions)}
               color="text-text-primary"
             />
           </div>
@@ -665,24 +666,26 @@ export default function DashboardPage() {
 
 function StatCard({
   label,
-  value,
+  cents,
+  rawValue,
   color,
 }: {
   label: string;
-  value: string;
+  cents?: number;
+  rawValue?: string;
   color: string;
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ type: "spring", stiffness: 360, damping: 28 }}
       whileHover={{ y: -2 }}
       className="bg-bg-surface border border-border rounded-card p-5 transition-colors hover:border-border-active"
     >
       <div className="text-caption text-text-secondary mb-2">{label}</div>
       <div className={`text-heading-l font-mono tabular-nums ${color}`}>
-        {value}
+        {typeof cents === "number" ? <AnimatedUSD cents={cents} /> : rawValue}
       </div>
     </motion.div>
   );

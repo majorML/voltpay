@@ -25,7 +25,7 @@ export const CHAINS: Record<ChainId, ChainConfig> = {
     id: "stripe",
     name: "Card / Bank",
     type: "fiat",
-    color: "#635BFF",
+    color: "#F4F4F6",
     rpcUrl: "",
     decimals: 2,
     explorerUrl: "https://dashboard.stripe.com",
