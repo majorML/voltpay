@@ -27,6 +27,12 @@ export default function DashboardPage() {
   const [bankName, setBankName] = useState("Mercury Business Checking");
   const [bankLast4, setBankLast4] = useState("8842");
 
+  const [showNewInvoice, setShowNewInvoice] = useState(false);
+  const [invClient, setInvClient] = useState("Acme Corp");
+  const [invEmail, setInvEmail] = useState("ap@acmecorp.com");
+  const [invItemDesc, setInvItemDesc] = useState("Monthly Infrastructure Retainer");
+  const [invAmount, setInvAmount] = useState("1200.00");
+
   const loadData = async () => {
     try {
       const [sumRes, invRes, wdRes] = await Promise.all([
@@ -78,6 +84,24 @@ export default function DashboardPage() {
     });
     setShowWithdraw(false);
     setActiveTab("withdrawals");
+    loadData();
+  };
+
+  const handleCreateInvoice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cents = Math.round(parseFloat(invAmount || "0") * 100);
+    if (cents < 100) return;
+    await fetch("/api/invoices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_name: invClient,
+        client_email: invEmail,
+        items: [{ description: invItemDesc, quantity: 1, unit_price_cents: cents }],
+      }),
+    });
+    setShowNewInvoice(false);
+    setActiveTab("invoices");
     loadData();
   };
 
@@ -313,10 +337,18 @@ export default function DashboardPage() {
                 transition={{ duration: 0.18 }}
                 className="bg-bg-surface border border-border rounded-card p-6 space-y-4"
               >
-                <h2 className="text-heading-m">B2B Invoices</h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-heading-m">B2B Invoices</h2>
+                  <button
+                    onClick={() => setShowNewInvoice(true)}
+                    className="text-sm text-accent hover:text-accent-hover"
+                  >
+                    + Create Invoice
+                  </button>
+                </div>
                 {invoices.length === 0 ? (
                   <p className="text-body text-text-secondary">
-                    No invoices yet. Use <code className="font-mono text-xs">POST /api/invoices</code> or create a payment link to bill clients across fiat + crypto.
+                    No invoices yet. Click &ldquo;+ Create Invoice&rdquo; to bill a B2B client with a dual fiat + crypto checkout link.
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -326,7 +358,17 @@ export default function DashboardPage() {
                           <div className="text-sm font-medium">{inv.number} — {inv.client_name}</div>
                           <div className="text-caption text-text-tertiary">{inv.client_email}</div>
                         </div>
-                        <div className="font-mono text-sm tabular-nums">{formatUSD(inv.total_cents)}</div>
+                        <div className="flex items-center gap-3">
+                          <div className="font-mono text-sm tabular-nums">{formatUSD(inv.total_cents)}</div>
+                          {inv.payment_id && (
+                            <Link
+                              href={`/pay/${inv.payment_id}`}
+                              className="px-2.5 py-1 bg-accent/20 text-accent hover:bg-accent/30 rounded-badge text-xs font-medium transition-colors"
+                            >
+                              Pay Link →
+                            </Link>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -531,6 +573,85 @@ export default function DashboardPage() {
                     className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm rounded-button"
                   >
                     Request Payout
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Create Invoice Modal */}
+      <AnimatePresence>
+        {showNewInvoice && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50"
+            onClick={() => setShowNewInvoice(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ type: "spring", stiffness: 420, damping: 30 }}
+              className="w-full max-w-[420px] bg-bg-surface border border-border rounded-card p-6 space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 className="text-heading-m">Create B2B Invoice</h3>
+              <form onSubmit={handleCreateInvoice} className="space-y-4">
+                <div>
+                  <label className="block text-caption text-text-secondary mb-1">Client Name</label>
+                  <input
+                    type="text"
+                    value={invClient}
+                    onChange={(e) => setInvClient(e.target.value)}
+                    className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-caption text-text-secondary mb-1">Client Email</label>
+                  <input
+                    type="email"
+                    value={invEmail}
+                    onChange={(e) => setInvEmail(e.target.value)}
+                    className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-caption text-text-secondary mb-1">Line Item</label>
+                  <input
+                    type="text"
+                    value={invItemDesc}
+                    onChange={(e) => setInvItemDesc(e.target.value)}
+                    className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-caption text-text-secondary mb-1">Amount (USD)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    value={invAmount}
+                    onChange={(e) => setInvAmount(e.target.value)}
+                    className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowNewInvoice(false)}
+                    className="px-4 py-2 border border-border text-sm rounded-button"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm rounded-button"
+                  >
+                    Create &amp; Generate Link
                   </button>
                 </div>
               </form>

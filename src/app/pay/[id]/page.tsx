@@ -1,10 +1,19 @@
 "use client";
 
-import { useState, use } from "react";
+import { useEffect, useState, use } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { CHAINS, ChainId, SUPPORTED_CHAINS } from "@/lib/chains/config";
 import { formatUSD } from "@/lib/payments/types";
 import Link from "next/link";
+
+interface LoadedPayment {
+  id: string;
+  amount_cents: number;
+  description: string;
+  status: string;
+  chain: ChainId | null;
+  tx_hash?: string | null;
+}
 
 export default function CheckoutPage({
   params,
@@ -12,18 +21,75 @@ export default function CheckoutPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const [payment, setPayment] = useState<LoadedPayment | null>(null);
   const [selectedChain, setSelectedChain] = useState<ChainId>("stripe");
-  const [status, setStatus] = useState<"selecting" | "processing" | "confirmed">("selecting");
+  const [status, setStatus] = useState<"loading" | "selecting" | "processing" | "confirmed" | "not_found">("loading");
+  const [txHash, setTxHash] = useState<string | null>(null);
 
-  const amountCents = 25000; // $250.00 demo amount
+  useEffect(() => {
+    fetch(`/api/payments/${id}`)
+      .then((r) => {
+        if (!r.ok) throw new Error("Not found");
+        return r.json();
+      })
+      .then((data) => {
+        setPayment(data.payment);
+        if (data.payment.status === "confirmed") {
+          if (data.payment.chain) setSelectedChain(data.payment.chain);
+          setTxHash(data.payment.tx_hash || null);
+          setStatus("confirmed");
+        } else {
+          setStatus("selecting");
+        }
+      })
+      .catch(() => setStatus("not_found"));
+  }, [id]);
+
+  const amountCents = payment?.amount_cents ?? 25000;
   const activeChain = CHAINS[selectedChain];
 
-  const handlePay = () => {
+  const handlePay = async () => {
     setStatus("processing");
-    setTimeout(() => {
-      setStatus("confirmed");
-    }, 1800);
+    try {
+      const res = await fetch(`/api/payments/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chain: selectedChain }),
+      }).then((r) => r.json());
+
+      setTimeout(() => {
+        setTxHash(res.payment?.tx_hash || null);
+        setStatus("confirmed");
+      }, 900);
+    } catch {
+      setStatus("selecting");
+    }
   };
+
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (status === "not_found") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <h1 className="text-heading-l">Payment Link Not Found</h1>
+        <p className="text-body text-text-secondary">
+          This link may have expired or been created in a different session.
+        </p>
+        <Link
+          href="/dashboard"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm rounded-button"
+        >
+          Back to Dashboard
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
@@ -53,7 +119,7 @@ export default function CheckoutPage({
             {formatUSD(amountCents)}
           </div>
           <div className="text-caption text-text-tertiary mt-1">
-            Invoice: B2B Service Retainer
+            {payment?.description || "B2B Payment"}
           </div>
         </div>
 
@@ -79,6 +145,11 @@ export default function CheckoutPage({
               <div className="text-caption text-text-secondary">
                 Settled via {activeChain.name} ({formatUSD(amountCents)})
               </div>
+              {txHash && (
+                <div className="font-mono text-[11px] text-text-tertiary break-all">
+                  tx: {txHash}
+                </div>
+              )}
               <Link
                 href="/dashboard"
                 className="inline-block mt-2 px-4 py-2 bg-bg-elevated hover:border-border-active border border-border rounded-button text-sm transition-colors"
@@ -146,7 +217,11 @@ export default function CheckoutPage({
                   ) : (
                     <div className="space-y-1.5">
                       <div className="text-caption text-text-secondary">
-                        Send <span className="font-mono text-text-primary">250.00 USDC</span> on{" "}
+                        Send{" "}
+                        <span className="font-mono text-text-primary">
+                          {(amountCents / 100).toFixed(2)} USDC
+                        </span>{" "}
+                        on{" "}
                         <span className="font-medium text-text-primary">{activeChain.name}</span>
                       </div>
                       <div className="font-mono text-xs bg-bg p-2 rounded border border-border text-text-secondary break-all">
@@ -154,7 +229,7 @@ export default function CheckoutPage({
                           ? "frankenpay-merchant.near"
                           : activeChain.type === "solana"
                           ? "FrNk9xPayDemoMerchantSolanaAddress8821"
-                          : "0x71C...9A4F (FrankenPay Settlement)"}
+                          : "0x71C0000000000000000000000000000000009A4F"}
                       </div>
                     </div>
                   )}

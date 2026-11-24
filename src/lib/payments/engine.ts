@@ -124,17 +124,25 @@ export function createInvoice(
 ): Invoice {
   invoiceCounter++;
   const id = uuidv4();
+  const invNumber = `INV-${String(invoiceCounter).padStart(4, "0")}`;
   const total_cents = items.reduce((sum, item) => sum + item.quantity * item.unit_price_cents, 0);
+  const linkedPayment = createPayment(
+    total_cents,
+    `${invNumber} — ${client_name}`,
+    merchant_id
+  );
+  linkedPayment.invoice_id = id;
+
   const invoice: Invoice = {
     id,
-    number: `INV-${String(invoiceCounter).padStart(4, "0")}`,
+    number: invNumber,
     merchant_id,
     client_name,
     client_email,
     items,
     total_cents,
-    status: "draft",
-    payment_id: null,
+    status: "sent",
+    payment_id: linkedPayment.id,
     created_at: new Date().toISOString(),
     due_date: new Date(Date.now() + 30 * 86400000).toISOString(),
   };
