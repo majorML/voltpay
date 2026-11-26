@@ -8,6 +8,7 @@ import { CHAINS, ChainId } from "@/lib/chains/config";
 import { AnimatedUSD } from "@/components/AnimatedNumber";
 import { ChainIcon } from "@/components/ChainIcon";
 import { RevenueChart } from "@/components/RevenueChart";
+import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 
 type Tab = "overview" | "invoices" | "withdrawals";
@@ -122,10 +123,8 @@ export default function DashboardPage() {
     <div className="min-h-screen flex">
       {/* Sidebar */}
       <aside className="w-[240px] border-r border-border p-6 flex flex-col gap-6 shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-            <span className="text-[#07080A] font-bold text-sm">F</span>
-          </div>
+        <div className="flex items-center gap-2.5">
+          <BrandLogo size={32} />
           <span className="font-semibold">FrankenPay</span>
         </div>
 

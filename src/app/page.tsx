@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Landmark, Play, ShieldCheck, Zap } from "lucide-react";
 import { ChainIcon } from "@/components/ChainIcon";
+import { BrandLogo } from "@/components/BrandLogo";
 import type { ChainId } from "@/lib/chains/config";
 
 const RAILS: {
@@ -48,9 +49,7 @@ export default function HomePage() {
       >
         <div className="px-6 py-4 flex items-center justify-between max-w-[1200px] mx-auto w-full">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-              <span className="text-[#07080A] font-bold text-sm">F</span>
-            </div>
+            <BrandLogo size={32} animate />
             <span className="font-semibold text-base tracking-tight">FrankenPay</span>
           </div>
           <div className="flex items-center gap-3">

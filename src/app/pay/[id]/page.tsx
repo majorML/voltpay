@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { CHAINS, ChainId, SUPPORTED_CHAINS } from "@/lib/chains/config";
 import { formatUSD } from "@/lib/payments/types";
 import { ChainIcon } from "@/components/ChainIcon";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Check, Copy } from "lucide-react";
 import Link from "next/link";
 
@@ -118,9 +119,7 @@ export default function CheckoutPage({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
-              <span className="text-[#07080A] font-bold text-xs">F</span>
-            </div>
+            <BrandLogo size={28} />
             <span className="font-semibold text-sm">FrankenPay Checkout</span>
           </div>
           <span className="text-caption font-mono text-text-tertiary">
