@@ -4,6 +4,8 @@ import { useEffect, useState, use } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { CHAINS, ChainId, SUPPORTED_CHAINS } from "@/lib/chains/config";
 import { formatUSD } from "@/lib/payments/types";
+import { ChainIcon } from "@/components/ChainIcon";
+import { Check, Copy } from "lucide-react";
 import Link from "next/link";
 
 interface LoadedPayment {
@@ -25,6 +27,7 @@ export default function CheckoutPage({
   const [selectedChain, setSelectedChain] = useState<ChainId>("stripe");
   const [status, setStatus] = useState<"loading" | "selecting" | "processing" | "confirmed" | "not_found">("loading");
   const [txHash, setTxHash] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetch(`/api/payments/${id}`)
@@ -48,6 +51,19 @@ export default function CheckoutPage({
   const amountCents = payment?.amount_cents ?? 25000;
   const activeChain = CHAINS[selectedChain];
 
+  const settlementAddress =
+    activeChain.type === "near"
+      ? "frankenpay-merchant.near"
+      : activeChain.type === "solana"
+      ? "FrNk9xPayDemoMerchantSolanaAddress8821"
+      : "0x71C0000000000000000000000000000000009A4F";
+
+  const copyAddress = () => {
+    navigator.clipboard?.writeText(settlementAddress);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
   const handlePay = async () => {
     setStatus("processing");
     try {
@@ -68,7 +84,7 @@ export default function CheckoutPage({
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-bg bg-grid">
         <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -76,14 +92,14 @@ export default function CheckoutPage({
 
   if (status === "not_found") {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-4">
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-4 bg-bg bg-grid">
         <h1 className="text-heading-l">Payment Link Not Found</h1>
         <p className="text-body text-text-secondary">
           This link may have expired or been created in a different session.
         </p>
         <Link
           href="/dashboard"
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm rounded-button"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover text-[#07080A] font-semibold text-sm rounded-button"
         >
           Back to Dashboard
         </Link>
@@ -92,7 +108,7 @@ export default function CheckoutPage({
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-bg bg-grid">
       <motion.div
         initial={{ opacity: 0, y: 14, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -137,9 +153,9 @@ export default function CheckoutPage({
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 500, damping: 22, delay: 0.08 }}
-                className="text-2xl text-success"
+                className="w-10 h-10 rounded-full bg-success/20 text-success mx-auto flex items-center justify-center"
               >
-                ✓
+                <Check className="w-5 h-5" />
               </motion.div>
               <div className="font-semibold text-success">Payment Confirmed</div>
               <div className="text-caption text-text-secondary">
@@ -187,7 +203,12 @@ export default function CheckoutPage({
                             className="absolute inset-0 rounded-button border-2 border-accent bg-accent/10 pointer-events-none"
                           />
                         )}
-                        <span className="relative z-10 text-base">{chain.icon}</span>
+                        <span
+                          className="relative z-10 w-7 h-7 rounded-md flex items-center justify-center"
+                          style={{ backgroundColor: chain.color + "18", color: chain.color }}
+                        >
+                          <ChainIcon chain={chain.id} className="w-4 h-4" />
+                        </span>
                         <div className="relative z-10">
                           <div className="text-sm font-medium">{chain.name}</div>
                           <div className="text-[11px] text-text-tertiary">
@@ -208,28 +229,56 @@ export default function CheckoutPage({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.15 }}
-                  className="bg-bg-elevated border border-border rounded-button p-4 space-y-2"
+                  className="bg-bg-elevated border border-border rounded-button p-4"
                 >
                   {activeChain.type === "fiat" ? (
                     <div className="text-caption text-text-secondary">
                       Pay securely with Visa, Mastercard, Apple Pay, or ACH bank transfer via Stripe.
                     </div>
                   ) : (
-                    <div className="space-y-1.5">
-                      <div className="text-caption text-text-secondary">
-                        Send{" "}
-                        <span className="font-mono text-text-primary">
-                          {(amountCents / 100).toFixed(2)} USDC
-                        </span>{" "}
-                        on{" "}
-                        <span className="font-medium text-text-primary">{activeChain.name}</span>
+                    <div className="flex items-center gap-4">
+                      {/* Crisp Geometric SVG QR Graphic */}
+                      <div className="w-16 h-16 bg-white rounded-lg p-1.5 shrink-0">
+                        <svg viewBox="0 0 36 36" className="w-full h-full fill-[#07080A]">
+                          <rect x="2" y="2" width="10" height="10" rx="1.5" />
+                          <rect x="4" y="4" width="6" height="6" fill="white" />
+                          <rect x="5.5" y="5.5" width="3" height="3" />
+                          <rect x="24" y="2" width="10" height="10" rx="1.5" />
+                          <rect x="26" y="4" width="6" height="6" fill="white" />
+                          <rect x="27.5" y="5.5" width="3" height="3" />
+                          <rect x="2" y="24" width="10" height="10" rx="1.5" />
+                          <rect x="4" y="26" width="6" height="6" fill="white" />
+                          <rect x="5.5" y="27.5" width="3" height="3" />
+                          <rect x="15" y="4" width="3" height="3" />
+                          <rect x="19" y="8" width="3" height="3" />
+                          <rect x="15" y="14" width="6" height="6" rx="1" />
+                          <rect x="4" y="15" width="4" height="3" />
+                          <rect x="24" y="15" width="4" height="4" />
+                          <rect x="15" y="25" width="4" height="4" />
+                          <rect x="22" y="23" width="5" height="3" />
+                          <rect x="28" y="28" width="5" height="5" />
+                        </svg>
                       </div>
-                      <div className="font-mono text-xs bg-bg p-2 rounded border border-border text-text-secondary break-all">
-                        {activeChain.type === "near"
-                          ? "frankenpay-merchant.near"
-                          : activeChain.type === "solana"
-                          ? "FrNk9xPayDemoMerchantSolanaAddress8821"
-                          : "0x71C0000000000000000000000000000000009A4F"}
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="text-caption text-text-secondary">
+                          Send{" "}
+                          <span className="font-mono text-text-primary">
+                            {(amountCents / 100).toFixed(2)} USDC
+                          </span>{" "}
+                          on <span className="font-medium text-text-primary">{activeChain.name}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={copyAddress}
+                          className="w-full flex items-center justify-between gap-2 font-mono text-xs bg-bg px-2.5 py-1.5 rounded border border-border hover:border-border-active text-text-secondary transition-colors"
+                        >
+                          <span className="truncate">{settlementAddress}</span>
+                          {copied ? (
+                            <Check className="w-3.5 h-3.5 text-accent shrink-0" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5 shrink-0" />
+                          )}
+                        </button>
                       </div>
                     </div>
                   )}

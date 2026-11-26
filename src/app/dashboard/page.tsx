@@ -6,6 +6,8 @@ import type { DashboardSummary, Invoice, Withdrawal } from "@/lib/payments/types
 import { formatUSD, statusColor } from "@/lib/payments/types";
 import { CHAINS, ChainId } from "@/lib/chains/config";
 import { AnimatedUSD } from "@/components/AnimatedNumber";
+import { ChainIcon } from "@/components/ChainIcon";
+import { RevenueChart } from "@/components/RevenueChart";
 import Link from "next/link";
 
 type Tab = "overview" | "invoices" | "withdrawals";
@@ -239,6 +241,9 @@ export default function DashboardPage() {
                 transition={{ duration: 0.18 }}
                 className="space-y-8"
               >
+                {/* 7-Day Settlement Volume SVG Chart */}
+                <RevenueChart />
+
                 {/* Revenue by Chain */}
                 <div className="bg-bg-surface border border-border rounded-card p-6">
                   <h2 className="text-heading-m mb-4">Revenue by Rail</h2>
@@ -255,7 +260,7 @@ export default function DashboardPage() {
                             className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
                             style={{ backgroundColor: chain.color + "20", color: chain.color }}
                           >
-                            {chain.icon}
+                            <ChainIcon chain={chain.id} className="w-4 h-4" />
                           </span>
                           <div>
                             <div className="text-sm font-medium">{chain.name}</div>
