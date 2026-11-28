@@ -10,7 +10,7 @@ export function BrandLogo({ size = 32, animate = false }: { size?: number; anima
       viewBox="0 0 36 36"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label="FrankenPay Logo"
+      aria-label="VoltPay Logo"
     >
       {/* Rounded Obsidian-Emerald Container */}
       <rect width="36" height="36" rx="9" fill="#00D68F" />

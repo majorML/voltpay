@@ -54,7 +54,7 @@ export default function CheckoutPage({
 
   const settlementAddress =
     activeChain.type === "near"
-      ? "frankenpay-merchant.near"
+      ? "voltpay-merchant.near"
       : activeChain.type === "solana"
       ? "FrNk9xPayDemoMerchantSolanaAddress8821"
       : "0x71C0000000000000000000000000000000009A4F";
@@ -120,7 +120,7 @@ export default function CheckoutPage({
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2">
             <BrandLogo size={28} />
-            <span className="font-semibold text-sm">FrankenPay Checkout</span>
+            <span className="font-semibold text-sm">VoltPay Checkout</span>
           </div>
           <span className="text-caption font-mono text-text-tertiary">
             #{id.slice(0, 8)}

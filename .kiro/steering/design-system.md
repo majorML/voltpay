@@ -1,8 +1,8 @@
-# FrankenPay Design System — Steering Document
+# VoltPay Design System — Steering Document
 # Based on Stripe's design language (clean, professional, trustworthy)
 
 ## Philosophy
-FrankenPay handles money. The UI must feel **trustworthy, precise, and fast**.
+VoltPay handles money. The UI must feel **trustworthy, precise, and fast**.
 No playful gradients. No cartoon icons. No "AI slop" cookie-cutter layouts.
 
 ## Color Palette

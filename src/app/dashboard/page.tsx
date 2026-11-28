@@ -125,7 +125,7 @@ export default function DashboardPage() {
       <aside className="w-[240px] border-r border-border p-6 flex flex-col gap-6 shrink-0">
         <div className="flex items-center gap-2.5">
           <BrandLogo size={32} />
-          <span className="font-semibold">FrankenPay</span>
+          <span className="font-semibold">VoltPay</span>
         </div>
 
         <nav className="flex flex-col gap-1">

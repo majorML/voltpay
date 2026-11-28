@@ -1,5 +1,5 @@
 /**
- * FrankenPay — Payment Types & State Machine
+ * VoltPay — Payment Types & State Machine
  * All amounts stored in USD cents (integer) to avoid float errors
  */
 

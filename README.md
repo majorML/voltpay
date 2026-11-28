@@ -1,4 +1,4 @@
-# FrankenPay — Unified Web2 + Web3 B2B Payments
+# VoltPay — Unified Web2 + Web3 B2B Payments
 
 Built for **Kiroween 2026** (Frankenstein Category).
 

@@ -1,5 +1,5 @@
 /**
- * FrankenPay — Multi-Chain Payment Configuration
+ * VoltPay — Multi-Chain Payment Configuration
  * Supported chains and their contract addresses / RPC endpoints
  */
 

@@ -1,5 +1,5 @@
 # Payment Flow Specification
-# FrankenPay — Kiroween 2026 (Frankenstein Category)
+# VoltPay — Kiroween 2026 (Frankenstein Category)
 
 ## System Invariants
 

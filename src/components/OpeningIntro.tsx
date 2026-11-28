@@ -84,7 +84,7 @@ export function OpeningIntro() {
           >
             <div className="flex items-center gap-2">
               <span className="font-semibold text-xl tracking-tight text-[#F4F4F6]">
-                FrankenPay
+                VoltPay
               </span>
               <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#00D68F]/15 text-[#00D68F]">
                 B2B

@@ -3,7 +3,7 @@ import "./globals.css";
 import { OpeningIntro } from "@/components/OpeningIntro";
 
 export const metadata: Metadata = {
-  title: "FrankenPay — Unified Web2 + Web3 Payments",
+  title: "VoltPay — Unified Web2 + Web3 Payments",
   description:
     "Accept fiat and crypto payments in one checkout. Withdraw to your bank. Built for businesses.",
 };

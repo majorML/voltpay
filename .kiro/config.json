@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "project": {
-    "name": "frankenpay",
+    "name": "voltpay",
     "description": "Unified Web2 + Web3 B2B payment platform — Stripe fiat + multi-chain crypto (EVM, NEAR, Solana) stitched into one checkout, dashboard, and bank withdrawal flow.",
     "category": "Frankenstein",
     "tech_stack": ["Next.js 15", "TypeScript", "Tailwind CSS", "Stripe", "ethers.js", "near-api-js", "@solana/web3.js"]

@@ -50,7 +50,7 @@ export default function HomePage() {
         <div className="px-6 py-4 flex items-center justify-between max-w-[1200px] mx-auto w-full">
           <div className="flex items-center gap-2.5">
             <BrandLogo size={32} animate />
-            <span className="font-semibold text-base tracking-tight">FrankenPay</span>
+            <span className="font-semibold text-base tracking-tight">VoltPay</span>
           </div>
           <div className="flex items-center gap-3">
             <Link

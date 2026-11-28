@@ -1,5 +1,5 @@
 /**
- * FrankenPay — Mock Payment Engine
+ * VoltPay — Mock Payment Engine
  * In-memory store for hackathon demo. Replace with DB in production.
  */
 
