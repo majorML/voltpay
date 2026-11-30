@@ -37,17 +37,6 @@ export function BrandLogo({ size = 32, animate = false }: { size?: number; anima
         animate={animate ? { pathLength: 1 } : false}
         transition={{ duration: 0.3, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
       />
-
-      {/* Settlement Node Dot */}
-      <motion.circle
-        cx="26"
-        cy="11"
-        r="2.2"
-        fill="#07080A"
-        initial={animate ? { scale: 0 } : false}
-        animate={animate ? { scale: 1 } : false}
-        transition={{ type: "spring", stiffness: 500, damping: 20, delay: 0.48 }}
-      />
     </svg>
   );
 }

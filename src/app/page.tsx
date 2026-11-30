@@ -305,7 +305,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="border-t border-border/80 px-6 py-4 text-center text-caption text-text-tertiary">
-        VoltPay — Unified B2B Treasury &amp; Multi-Rail Payments
+        VoltPay — Built for Modern B2B Treasury &amp; Multi-Rail Settlement
       </footer>
     </div>
   );
