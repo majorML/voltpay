@@ -7,6 +7,8 @@ import { ChainId } from "../chains/config";
 
 export type PaymentStatus = "created" | "pending" | "processing" | "confirmed" | "failed" | "expired";
 export type WithdrawalStatus = "requested" | "processing" | "completed" | "failed";
+export type VendorPayoutRail = "ach" | "wire" | "ethereum" | "base" | "polygon" | "solana" | "near";
+export type VendorPayoutStatus = "scheduled" | "processing" | "settled" | "failed";
 
 export interface Payment {
   id: string;                    // UUID v4
@@ -57,6 +59,21 @@ export interface Withdrawal {
   completed_at: string | null;
 }
 
+export interface VendorPayout {
+  id: string;
+  merchant_id: string;
+  vendor_name: string;
+  vendor_email: string;
+  rail: VendorPayoutRail;
+  destination: string;           // Masked bank acct or wallet address
+  amount_cents: number;          // USD cents (integer)
+  memo: string;
+  status: VendorPayoutStatus;
+  reference: string;
+  created_at: string;
+  settled_at: string | null;
+}
+
 export interface DashboardSummary {
   total_revenue_cents: number;
   pending_cents: number;
@@ -77,14 +94,16 @@ export function formatUSD(cents: number): string {
   }).format(dollars);
 }
 
-export function statusColor(status: PaymentStatus | WithdrawalStatus): string {
+export function statusColor(status: PaymentStatus | WithdrawalStatus | VendorPayoutStatus): string {
   switch (status) {
     case "confirmed":
     case "completed":
+    case "settled":
       return "bg-success/20 text-success";
     case "pending":
     case "processing":
     case "requested":
+    case "scheduled":
       return "bg-warning/20 text-warning";
     case "failed":
     case "expired":

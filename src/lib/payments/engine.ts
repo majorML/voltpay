@@ -8,6 +8,8 @@ import {
   Payment,
   Invoice,
   Withdrawal,
+  VendorPayout,
+  VendorPayoutRail,
   DashboardSummary,
   PaymentStatus,
 } from "./types";
@@ -18,7 +20,9 @@ import { ChainId } from "../chains/config";
 const payments: Map<string, Payment> = new Map();
 const invoices: Map<string, Invoice> = new Map();
 const withdrawals: Map<string, Withdrawal> = new Map();
+const payouts: Map<string, VendorPayout> = new Map();
 let invoiceCounter = 0;
+let payoutCounter = 0;
 
 // Seed some demo data
 function seedDemoData() {
@@ -56,6 +60,59 @@ function seedDemoData() {
       expires_at: new Date(created.getTime() + 1800000).toISOString(),
     });
   });
+
+  if (payouts.size === 0) {
+    const demoPayouts: Array<{
+      vendor_name: string;
+      vendor_email: string;
+      rail: VendorPayoutRail;
+      destination: string;
+      amount_cents: number;
+      memo: string;
+      status: "settled" | "processing";
+      daysAgo: number;
+    }> = [
+      {
+        vendor_name: "Cloudflare Enterprise",
+        vendor_email: "billing@cloudflare.example",
+        rail: "ach",
+        destination: "Silicon Valley Bank •••• 4410",
+        amount_cents: 18500,
+        memo: "Edge CDN & WAF Q4",
+        status: "settled",
+        daysAgo: 2,
+      },
+      {
+        vendor_name: "Halborn Security Labs",
+        vendor_email: "ap@halborn.example",
+        rail: "base",
+        destination: "0x84B1...92E4",
+        amount_cents: 45000,
+        memo: "Smart contract retainer",
+        status: "settled",
+        daysAgo: 1,
+      },
+    ];
+    demoPayouts.forEach((d) => {
+      payoutCounter++;
+      const id = uuidv4();
+      const created = new Date(now.getTime() - d.daysAgo * 86400000);
+      payouts.set(id, {
+        id,
+        merchant_id: "demo-merchant",
+        vendor_name: d.vendor_name,
+        vendor_email: d.vendor_email,
+        rail: d.rail,
+        destination: d.destination,
+        amount_cents: d.amount_cents,
+        memo: d.memo,
+        status: d.status,
+        reference: `PAY-${String(payoutCounter).padStart(4, "0")}`,
+        created_at: created.toISOString(),
+        settled_at: d.status === "settled" ? created.toISOString() : null,
+      });
+    });
+  }
 }
 
 // ── Payment Operations ──────────────────────────────────────
@@ -187,6 +244,47 @@ export function listWithdrawals(merchant_id: string = "demo-merchant"): Withdraw
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 }
 
+// ── Vendor Payout Operations ────────────────────────────────
+
+export function createVendorPayout(input: {
+  vendor_name: string;
+  vendor_email?: string;
+  rail: VendorPayoutRail;
+  destination: string;
+  amount_cents: number;
+  memo?: string;
+  merchant_id?: string;
+}): VendorPayout {
+  seedDemoData();
+  payoutCounter++;
+  const id = uuidv4();
+  const now = new Date().toISOString();
+  const isInstantRail = input.rail !== "ach" && input.rail !== "wire";
+  const payout: VendorPayout = {
+    id,
+    merchant_id: input.merchant_id || "demo-merchant",
+    vendor_name: input.vendor_name,
+    vendor_email: input.vendor_email || "",
+    rail: input.rail,
+    destination: input.destination,
+    amount_cents: input.amount_cents,
+    memo: input.memo || "Supplier payout",
+    status: isInstantRail ? "settled" : "processing",
+    reference: `PAY-${String(payoutCounter).padStart(4, "0")}`,
+    created_at: now,
+    settled_at: isInstantRail ? now : null,
+  };
+  payouts.set(id, payout);
+  return payout;
+}
+
+export function listVendorPayouts(merchant_id: string = "demo-merchant"): VendorPayout[] {
+  seedDemoData();
+  return Array.from(payouts.values())
+    .filter((p) => p.merchant_id === merchant_id)
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+}
+
 // ── Dashboard Summary ───────────────────────────────────────
 
 export function getDashboardSummary(merchant_id: string = "demo-merchant"): DashboardSummary {
@@ -198,8 +296,11 @@ export function getDashboardSummary(merchant_id: string = "demo-merchant"): Dash
   const total_revenue_cents = confirmed.reduce((sum, p) => sum + p.amount_cents, 0);
   const pending_cents = pending.reduce((sum, p) => sum + p.amount_cents, 0);
   const withdrawn_cents = Array.from(withdrawals.values())
-    .filter((w) => w.status === "completed")
+    .filter((w) => w.merchant_id === merchant_id && w.status === "completed")
     .reduce((sum, w) => sum + w.amount_cents, 0);
+  const paid_out_cents = Array.from(payouts.values())
+    .filter((p) => p.merchant_id === merchant_id && (p.status === "settled" || p.status === "processing"))
+    .reduce((sum, p) => sum + p.amount_cents, 0);
 
   const by_chain: DashboardSummary["by_chain"] = {} as any;
   for (const p of confirmed) {
@@ -212,7 +313,7 @@ export function getDashboardSummary(merchant_id: string = "demo-merchant"): Dash
   return {
     total_revenue_cents,
     pending_cents,
-    available_balance_cents: total_revenue_cents - withdrawn_cents,
+    available_balance_cents: Math.max(0, total_revenue_cents - withdrawn_cents - paid_out_cents),
     total_transactions: allPayments.length,
     by_chain,
     recent_payments: allPayments.slice(0, 10),

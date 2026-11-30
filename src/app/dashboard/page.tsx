@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import type { DashboardSummary, Invoice, Withdrawal } from "@/lib/payments/types";
+import type { DashboardSummary, Invoice, VendorPayout, VendorPayoutRail, Withdrawal } from "@/lib/payments/types";
 import { formatUSD, statusColor } from "@/lib/payments/types";
 import { CHAINS, ChainId } from "@/lib/chains/config";
 import { AnimatedUSD } from "@/components/AnimatedNumber";
@@ -11,11 +11,22 @@ import { RevenueChart } from "@/components/RevenueChart";
 import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 
-type Tab = "overview" | "invoices" | "withdrawals";
+type Tab = "overview" | "invoices" | "payouts" | "withdrawals";
+
+const PAYOUT_RAILS: { id: VendorPayoutRail; label: string; placeholder: string }[] = [
+  { id: "ach", label: "Bank ACH", placeholder: "Mercury Checking •••• 4410" },
+  { id: "wire", label: "Fedwire", placeholder: "JPMorgan Chase •••• 9912" },
+  { id: "base", label: "Base (USDC)", placeholder: "0x71C...9A2B" },
+  { id: "ethereum", label: "Ethereum", placeholder: "0x71C...9A2B" },
+  { id: "polygon", label: "Polygon", placeholder: "0x71C...9A2B" },
+  { id: "solana", label: "Solana", placeholder: "7xKX...9mPq" },
+  { id: "near", label: "NEAR", placeholder: "vendor.near" },
+];
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [payouts, setPayouts] = useState<VendorPayout[]>([]);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
@@ -37,15 +48,26 @@ export default function DashboardPage() {
   const [invItemDesc, setInvItemDesc] = useState("Monthly Infrastructure Retainer");
   const [invAmount, setInvAmount] = useState("1200.00");
 
+  const [showPayVendor, setShowPayVendor] = useState(false);
+  const [vendorName, setVendorName] = useState("Figma Enterprise");
+  const [vendorEmail, setVendorEmail] = useState("billing@figma.example");
+  const [vendorRail, setVendorRail] = useState<VendorPayoutRail>("ach");
+  const [vendorDest, setVendorDest] = useState("Silicon Valley Bank •••• 7719");
+  const [vendorAmt, setVendorAmt] = useState("145.00");
+  const [vendorMemo, setVendorMemo] = useState("Design seats Q4");
+  const [payoutError, setPayoutError] = useState<string | null>(null);
+
   const loadData = async () => {
     try {
-      const [sumRes, invRes, wdRes] = await Promise.all([
+      const [sumRes, invRes, payRes, wdRes] = await Promise.all([
         fetch("/api/dashboard/summary").then((r) => r.json()),
         fetch("/api/invoices").then((r) => r.json()),
+        fetch("/api/payouts").then((r) => r.json()),
         fetch("/api/withdrawals").then((r) => r.json()),
       ]);
       setSummary(sumRes);
       setInvoices(invRes.invoices || []);
+      setPayouts(payRes.payouts || []);
       setWithdrawals(wdRes.withdrawals || []);
     } catch {
       // ignore
@@ -109,6 +131,36 @@ export default function DashboardPage() {
     loadData();
   };
 
+  const handlePayVendor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPayoutError(null);
+    const cents = Math.round(parseFloat(vendorAmt || "0") * 100);
+    if (cents < 100) {
+      setPayoutError("Minimum payout is $1.00");
+      return;
+    }
+    const res = await fetch("/api/payouts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vendor_name: vendorName,
+        vendor_email: vendorEmail,
+        rail: vendorRail,
+        destination: vendorDest,
+        amount_cents: cents,
+        memo: vendorMemo,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setPayoutError(data.error || "Failed to send payout");
+      return;
+    }
+    setShowPayVendor(false);
+    setActiveTab("payouts");
+    loadData();
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -132,6 +184,7 @@ export default function DashboardPage() {
           {[
             { id: "overview" as Tab, label: "Overview" },
             { id: "invoices" as Tab, label: "Invoices" },
+            { id: "payouts" as Tab, label: "Vendor Payouts" },
             { id: "withdrawals" as Tab, label: "Bank Withdrawals" },
           ].map((item) => {
             const active = activeTab === item.id;
@@ -185,7 +238,17 @@ export default function DashboardPage() {
                 Unified B2B view across fiat & multi-chain rails
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                onClick={() => {
+                  setPayoutError(null);
+                  setShowPayVendor(true);
+                }}
+                className="px-4 py-2 border border-border-active hover:border-accent text-sm font-medium rounded-button transition-colors"
+              >
+                Pay Vendor
+              </motion.button>
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowWithdraw(true)}
@@ -381,6 +444,61 @@ export default function DashboardPage() {
               </motion.div>
             )}
 
+            {activeTab === "payouts" && (
+              <motion.div
+                key="payouts"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="bg-bg-surface border border-border rounded-card p-6 space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-heading-m">Vendor Payouts (Direct-to-Bank &amp; Crypto)</h2>
+                    <p className="text-caption text-text-secondary mt-0.5">
+                      Pay suppliers straight from your unified USD treasury
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setPayoutError(null);
+                      setShowPayVendor(true);
+                    }}
+                    className="text-sm text-accent hover:text-accent-hover"
+                  >
+                    + Pay Vendor
+                  </button>
+                </div>
+                {payouts.length === 0 ? (
+                  <p className="text-body text-text-secondary">
+                    No vendor payouts yet. Click &ldquo;Pay Vendor&rdquo; to send funds directly to a supplier bank account or wallet.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {payouts.map((p) => (
+                      <div key={p.id} className="flex items-center justify-between gap-4 p-3 bg-bg-elevated rounded-button">
+                        <div>
+                          <div className="text-sm font-medium">
+                            {p.vendor_name} <span className="text-text-tertiary font-mono text-xs">({p.reference})</span>
+                          </div>
+                          <div className="text-caption text-text-tertiary">
+                            {p.rail.toUpperCase()} · {p.destination} · {p.memo}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="font-mono text-sm tabular-nums">-{formatUSD(p.amount_cents)}</span>
+                          <span className={`px-2 py-0.5 rounded-badge text-[11px] font-medium uppercase ${statusColor(p.status)}`}>
+                            {p.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            )}
+
             {activeTab === "withdrawals" && (
               <motion.div
                 key="withdrawals"
@@ -508,6 +626,117 @@ export default function DashboardPage() {
                   </div>
                 </form>
               )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Pay Vendor Modal */}
+      <AnimatePresence>
+        {showPayVendor && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50"
+            onClick={() => setShowPayVendor(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ type: "spring", stiffness: 420, damping: 30 }}
+              className="w-full max-w-[440px] bg-bg-surface border border-border rounded-card p-6 space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div>
+                <h3 className="text-heading-m">Pay Vendor from Treasury</h3>
+                <p className="text-caption text-text-secondary mt-0.5">
+                  Available: <span className="font-mono text-text-primary">{formatUSD(summary.available_balance_cents)}</span>
+                </p>
+              </div>
+              <form onSubmit={handlePayVendor} className="space-y-3">
+                <div>
+                  <label className="block text-caption text-text-secondary mb-1">Vendor / Supplier Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={vendorName}
+                    onChange={(e) => setVendorName(e.target.value)}
+                    className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-caption text-text-secondary mb-1">Settlement Rail</label>
+                  <select
+                    value={vendorRail}
+                    onChange={(e) => {
+                      const rail = e.target.value as VendorPayoutRail;
+                      setVendorRail(rail);
+                      const preset = PAYOUT_RAILS.find((r) => r.id === rail);
+                      if (preset) setVendorDest(preset.placeholder);
+                    }}
+                    className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                  >
+                    {PAYOUT_RAILS.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-caption text-text-secondary mb-1">
+                    {vendorRail === "ach" || vendorRail === "wire" ? "Bank Account / Routing" : "Wallet Address"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={vendorDest}
+                    onChange={(e) => setVendorDest(e.target.value)}
+                    className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-caption text-text-secondary mb-1">Amount (USD)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      required
+                      value={vendorAmt}
+                      onChange={(e) => setVendorAmt(e.target.value)}
+                      className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-caption text-text-secondary mb-1">Memo</label>
+                    <input
+                      type="text"
+                      value={vendorMemo}
+                      onChange={(e) => setVendorMemo(e.target.value)}
+                      className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                    />
+                  </div>
+                </div>
+                {payoutError && <p className="text-caption text-error">{payoutError}</p>}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPayVendor(false)}
+                    className="px-4 py-2 border border-border text-sm rounded-button"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-accent hover:bg-accent-hover text-[#07080A] text-sm font-semibold rounded-button"
+                  >
+                    Send Payout
+                  </button>
+                </div>
+              </form>
             </motion.div>
           </motion.div>
         )}
