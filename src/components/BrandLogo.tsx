@@ -15,9 +15,9 @@ export function BrandLogo({ size = 32, animate = false }: { size?: number; anima
       {/* Rounded Obsidian-Emerald Container */}
       <rect width="36" height="36" rx="9" fill="#00D68F" />
 
-      {/* Primary V-Rail Stroke */}
+      {/* Primary V-Rail Stroke (extended right arm) */}
       <motion.path
-        d="M10 11L18 25L26 11"
+        d="M9.5 13L17.5 25.5L27.5 8.5"
         stroke="#07080A"
         strokeWidth="3.2"
         strokeLinecap="round"
@@ -29,7 +29,7 @@ export function BrandLogo({ size = 32, animate = false }: { size?: number; anima
 
       {/* Volt Bridge Accent */}
       <motion.path
-        d="M14.5 17.5H21.5"
+        d="M13.2 18.5H21.4"
         stroke="#07080A"
         strokeWidth="2.6"
         strokeLinecap="round"
