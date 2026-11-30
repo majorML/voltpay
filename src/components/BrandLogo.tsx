@@ -15,9 +15,9 @@ export function BrandLogo({ size = 32, animate = false }: { size?: number; anima
       {/* Rounded Obsidian-Emerald Container */}
       <rect width="36" height="36" rx="9" fill="#00D68F" />
 
-      {/* Left Rail Stroke (Web2 Fiat) */}
+      {/* Primary V-Rail Stroke */}
       <motion.path
-        d="M11 26V10H25"
+        d="M10 11L18 25L26 11"
         stroke="#07080A"
         strokeWidth="3.2"
         strokeLinecap="round"
@@ -27,21 +27,21 @@ export function BrandLogo({ size = 32, animate = false }: { size?: number; anima
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       />
 
-      {/* Right/Middle Rail Bridge (Web3 Settlement Stitch) */}
+      {/* Volt Bridge Accent */}
       <motion.path
-        d="M11 18H22"
+        d="M14.5 17.5H21.5"
         stroke="#07080A"
-        strokeWidth="3.2"
+        strokeWidth="2.6"
         strokeLinecap="round"
         initial={animate ? { pathLength: 0 } : false}
         animate={animate ? { pathLength: 1 } : false}
-        transition={{ duration: 0.35, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.3, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
       />
 
       {/* Settlement Node Dot */}
       <motion.circle
-        cx="25"
-        cy="18"
+        cx="26"
+        cy="11"
         r="2.2"
         fill="#07080A"
         initial={animate ? { scale: 0 } : false}

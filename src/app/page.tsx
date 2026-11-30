@@ -305,7 +305,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="border-t border-border/80 px-6 py-4 text-center text-caption text-text-tertiary">
-        Built for Kiroween 2026 — Frankenstein Category
+        VoltPay — Unified B2B Treasury &amp; Multi-Rail Payments
       </footer>
     </div>
   );
