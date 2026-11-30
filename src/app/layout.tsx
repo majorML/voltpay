@@ -5,7 +5,7 @@ import { CursorSpotlight } from "@/components/CursorSpotlight";
 import { BackgroundRails } from "@/components/BackgroundRails";
 
 export const metadata: Metadata = {
-  title: "VoltPay — Unified Web2 + Web3 Payments",
+  title: "VoltPay",
   description:
     "Accept fiat and crypto payments in one checkout. Withdraw to your bank. Built for businesses.",
 };

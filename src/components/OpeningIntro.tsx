@@ -8,13 +8,9 @@ export function OpeningIntro() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const seen = sessionStorage.getItem("vp_intro_seen");
-    if (!seen) {
-      setVisible(true);
-      sessionStorage.setItem("vp_intro_seen", "1");
-      const timer = setTimeout(() => setVisible(false), 2300);
-      return () => clearTimeout(timer);
-    }
+    setVisible(true);
+    const timer = setTimeout(() => setVisible(false), 1850);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -96,7 +92,7 @@ export function OpeningIntro() {
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 1.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+                transition={{ duration: 1.45, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
                 style={{ transformOrigin: "left" }}
                 className="w-full h-full bg-[#00D68F]"
               />
