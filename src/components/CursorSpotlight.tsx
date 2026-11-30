@@ -46,13 +46,13 @@ export function CursorSpotlight() {
     <motion.div
       aria-hidden="true"
       style={{ x: springX, y: springY }}
-      className="fixed top-0 left-0 w-[450px] h-[450px] rounded-full pointer-events-none z-0 opacity-75"
+      className="fixed top-0 left-0 w-[450px] h-[450px] rounded-full pointer-events-none z-0 opacity-85"
     >
       <div
         className="w-full h-full rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(0, 214, 143, 0.12) 0%, rgba(0, 214, 143, 0.04) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(0, 214, 143, 0.15) 0%, rgba(0, 214, 143, 0.05) 40%, transparent 70%)",
         }}
       />
     </motion.div>
