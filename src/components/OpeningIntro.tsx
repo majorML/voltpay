@@ -8,10 +8,10 @@ export function OpeningIntro() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const seen = sessionStorage.getItem("fp_intro_seen");
+    const seen = sessionStorage.getItem("vp_intro_seen");
     if (!seen) {
       setVisible(true);
-      sessionStorage.setItem("fp_intro_seen", "1");
+      sessionStorage.setItem("vp_intro_seen", "1");
       const timer = setTimeout(() => setVisible(false), 1650);
       return () => clearTimeout(timer);
     }
@@ -25,7 +25,7 @@ export function OpeningIntro() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.02 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 bg-[#07080A] bg-grid flex flex-col items-center justify-center overflow-hidden pointer-events-none"
+          className="fixed inset-0 z-50 bg-[#000000] bg-grid flex flex-col items-center justify-center overflow-hidden pointer-events-none"
         >
           {/* Ambient Background Motion: Sweeping Rail Beams */}
           <motion.div
@@ -66,9 +66,9 @@ export function OpeningIntro() {
 
             {/* Animated Logo Mark */}
             <motion.div
-              initial={{ scale: 0.75, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 360, damping: 24 }}
+              initial={{ scale: 0.72, rotateY: -28, opacity: 0 }}
+              animate={{ scale: 1, rotateY: 0, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 320, damping: 22 }}
               className="relative z-10"
             >
               <BrandLogo size={68} animate />

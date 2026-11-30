@@ -5,11 +5,11 @@
 @tailwind utilities;
 
 :root {
-  --bg: #07080A;
-  --surface: #101114;
-  --elevated: #17191E;
-  --border: #22242A;
-  --border-active: #363942;
+  --bg: #000000;
+  --surface: #0A0B0D;
+  --elevated: #121418;
+  --border: #1C1F26;
+  --border-active: #2E323D;
   --accent: #00D68F;
   --accent-hover: #1AE5A0;
   --success: #00D68F;

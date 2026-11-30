@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { OpeningIntro } from "@/components/OpeningIntro";
+import { CursorSpotlight } from "@/components/CursorSpotlight";
 
 export const metadata: Metadata = {
   title: "VoltPay — Unified Web2 + Web3 Payments",
@@ -15,9 +16,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className="antialiased min-h-screen bg-bg text-text-primary">
+      <body className="antialiased min-h-screen bg-bg text-text-primary relative">
+        <CursorSpotlight />
         <OpeningIntro />
-        {children}
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );
