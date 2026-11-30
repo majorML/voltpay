@@ -17,19 +17,18 @@ export function CursorSpotlight() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const coarse = window.matchMedia("(pointer: coarse)").matches;
-    if (reduced || coarse) return;
+    if (reduced) return;
 
     setEnabled(true);
 
     const onMove = (e: MouseEvent) => {
-      mouseX.set(e.clientX - 220);
-      mouseY.set(e.clientY - 220);
+      mouseX.set(e.clientX - 225);
+      mouseY.set(e.clientY - 225);
     };
 
     const onLeave = () => {
-      mouseX.set(-400);
-      mouseY.set(-400);
+      mouseX.set(-450);
+      mouseY.set(-450);
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
@@ -46,7 +45,7 @@ export function CursorSpotlight() {
     <motion.div
       aria-hidden="true"
       style={{ x: springX, y: springY }}
-      className="fixed top-0 left-0 w-[450px] h-[450px] rounded-full pointer-events-none z-0 opacity-85"
+      className="fixed top-0 left-0 w-[450px] h-[450px] rounded-full pointer-events-none z-20 opacity-90"
     >
       <div
         className="w-full h-full rounded-full"

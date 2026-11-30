@@ -39,7 +39,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg bg-grid overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-grid overflow-x-hidden">
       {/* Nav */}
       <motion.nav
         initial={{ opacity: 0, y: -8 }}
