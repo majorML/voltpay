@@ -51,7 +51,7 @@ export function CursorSpotlight() {
         className="w-full h-full rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(0, 214, 143, 0.15) 0%, rgba(0, 214, 143, 0.05) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(0, 214, 143, 0.13) 0%, rgba(0, 214, 143, 0.04) 40%, transparent 70%)",
         }}
       />
     </motion.div>
