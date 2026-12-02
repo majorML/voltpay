@@ -37,7 +37,7 @@ export default function HomePage() {
         const idx = RAILS.findIndex((r) => r.id === prev.id);
         return RAILS[(idx + 1) % RAILS.length];
       });
-    }, 3200);
+    }, 6000);
     return () => clearInterval(timer);
   }, [isPaused, simulating]);
 
@@ -99,7 +99,7 @@ export default function HomePage() {
             </div>
 
             <h1 className="text-heading-xl">
-              One invoice.
+              <span className="italic">One invoice.</span>
               <br />
               <span className="text-text-secondary">Fiat or on-chain.</span>
               <br />
