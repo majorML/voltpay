@@ -37,7 +37,7 @@ export default function HomePage() {
         const idx = RAILS.findIndex((r) => r.id === prev.id);
         return RAILS[(idx + 1) % RAILS.length];
       });
-    }, 6000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [isPaused, simulating]);
 
