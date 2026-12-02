@@ -84,7 +84,7 @@ export default function HomePage() {
       </motion.nav>
 
       {/* Asymmetric Split Hero */}
-      <main className="flex-1 flex flex-col justify-center px-6 py-16 space-y-24">
+      <main className="flex-1 flex flex-col justify-start px-6 pt-10 sm:pt-14 pb-16 space-y-16 sm:space-y-20">
         <div className="max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column */}
           <motion.div
