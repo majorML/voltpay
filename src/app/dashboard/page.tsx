@@ -218,18 +218,10 @@ export default function DashboardPage() {
     <div className="min-h-screen flex">
       {/* Sidebar */}
       <aside className="w-[240px] border-r border-border p-6 flex flex-col gap-6 shrink-0">
-        <div className="flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
-            <BrandLogo size={32} />
-            <span className="font-semibold">VoltPay</span>
-          </Link>
-          <Link
-            href="/"
-            className="px-2 py-1 rounded-badge border border-border hover:border-border-active text-[11px] text-text-secondary hover:text-text-primary transition-colors"
-          >
-            ← Home
-          </Link>
-        </div>
+        <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+          <BrandLogo size={32} />
+          <span className="font-semibold">VoltPay</span>
+        </Link>
 
         <nav className="flex flex-col gap-1">
           {[
@@ -283,6 +275,12 @@ export default function DashboardPage() {
             className="block text-caption text-accent hover:text-accent-hover transition-colors"
           >
             Open Live Checkout →
+          </Link>
+          <Link
+            href="/"
+            className="block text-center py-2 px-3 rounded-button border border-accent/40 bg-accent/10 text-caption font-medium text-accent hover:bg-accent/20 transition-colors"
+          >
+            ← Back to Home
           </Link>
         </div>
       </aside>
