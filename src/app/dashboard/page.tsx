@@ -11,7 +11,29 @@ import { RevenueChart } from "@/components/RevenueChart";
 import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 
-type Tab = "overview" | "invoices" | "payouts" | "withdrawals";
+type Tab = "overview" | "invoices" | "payouts" | "withdrawals" | "profile";
+
+interface BusinessProfile {
+  businessName: string;
+  contactEmail: string;
+  entityType: string;
+  defaultBank: string;
+  bankLast4: string;
+  evmWallet: string;
+  solanaWallet: string;
+  nearAccount: string;
+}
+
+const DEFAULT_PROFILE: BusinessProfile = {
+  businessName: "Acme Labs Inc.",
+  contactEmail: "treasury@acmelabs.example",
+  entityType: "Delaware C-Corp · EIN ••-•••4821",
+  defaultBank: "Mercury Business Checking",
+  bankLast4: "8842",
+  evmWallet: "0x71C9...9A2B",
+  solanaWallet: "7xKX...9mPq",
+  nearAccount: "voltpay-merchant.near",
+};
 
 const PAYOUT_RAILS: { id: VendorPayoutRail; label: string; placeholder: string }[] = [
   { id: "ach", label: "Bank ACH", placeholder: "Mercury Checking •••• 4410" },
@@ -30,6 +52,8 @@ export default function DashboardPage() {
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [profile, setProfile] = useState<BusinessProfile>(DEFAULT_PROFILE);
+  const [profileSaved, setProfileSaved] = useState(false);
 
   // Modal states
   const [showNewLink, setShowNewLink] = useState(false);
@@ -78,7 +102,26 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadData();
+    try {
+      const stored = localStorage.getItem("vp_business_profile");
+      if (stored) setProfile({ ...DEFAULT_PROFILE, ...JSON.parse(stored) });
+    } catch {
+      // ignore
+    }
   }, []);
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      localStorage.setItem("vp_business_profile", JSON.stringify(profile));
+    } catch {
+      // ignore
+    }
+    setBankName(profile.defaultBank);
+    setBankLast4(profile.bankLast4);
+    setProfileSaved(true);
+    setTimeout(() => setProfileSaved(false), 2200);
+  };
 
   const handleCreatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,6 +229,7 @@ export default function DashboardPage() {
             { id: "invoices" as Tab, label: "Invoices" },
             { id: "payouts" as Tab, label: "Vendor Payouts" },
             { id: "withdrawals" as Tab, label: "Bank Withdrawals" },
+            { id: "profile" as Tab, label: "Business Profile" },
           ].map((item) => {
             const active = activeTab === item.id;
             return (
@@ -211,7 +255,21 @@ export default function DashboardPage() {
           })}
         </nav>
 
-        <div className="mt-auto space-y-2">
+        <div className="mt-auto space-y-3">
+          <button
+            onClick={() => setActiveTab("profile")}
+            className="w-full flex items-center gap-2.5 p-2.5 rounded-button bg-bg-elevated border border-border hover:border-border-active text-left transition-colors"
+          >
+            <div className="w-8 h-8 rounded-full bg-accent/15 text-accent font-semibold text-xs flex items-center justify-center shrink-0">
+              {profile.businessName.slice(0, 2).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-text-primary truncate">
+                {profile.businessName}
+              </div>
+              <div className="text-[11px] text-accent">KYB Verified</div>
+            </div>
+          </button>
           <Link
             href="/pay/demo"
             className="block text-caption text-accent hover:text-accent-hover transition-colors"
@@ -541,6 +599,134 @@ export default function DashboardPage() {
                     ))}
                   </div>
                 )}
+              </motion.div>
+            )}
+
+            {activeTab === "profile" && (
+              <motion.div
+                key="profile"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="bg-bg-surface border border-border rounded-card p-6 space-y-6"
+              >
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div>
+                    <h2 className="text-heading-m">Business Profile &amp; Settlement Rails</h2>
+                    <p className="text-caption text-text-secondary mt-0.5">
+                      Merchant entity, default off-ramp bank account, and receiving wallets
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-badge text-xs font-medium bg-accent/15 text-accent">
+                    KYB Verified
+                  </span>
+                </div>
+
+                <form onSubmit={handleSaveProfile} className="space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-caption text-text-secondary mb-1">Business Name</label>
+                      <input
+                        type="text"
+                        required
+                        value={profile.businessName}
+                        onChange={(e) => setProfile({ ...profile, businessName: e.target.value })}
+                        className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-caption text-text-secondary mb-1">Treasury Email</label>
+                      <input
+                        type="email"
+                        required
+                        value={profile.contactEmail}
+                        onChange={(e) => setProfile({ ...profile, contactEmail: e.target.value })}
+                        className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block text-caption text-text-secondary mb-1">Entity &amp; Tax ID</label>
+                      <input
+                        type="text"
+                        value={profile.entityType}
+                        onChange={(e) => setProfile({ ...profile, entityType: e.target.value })}
+                        className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="border-t border-border pt-5 space-y-4">
+                    <h3 className="text-sm font-medium text-text-primary">Default Off-Ramp Bank Account</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="md:col-span-2">
+                        <label className="block text-caption text-text-secondary mb-1">Bank Name</label>
+                        <input
+                          type="text"
+                          value={profile.defaultBank}
+                          onChange={(e) => setProfile({ ...profile, defaultBank: e.target.value })}
+                          className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-caption text-text-secondary mb-1">Account Last 4</label>
+                        <input
+                          type="text"
+                          maxLength={4}
+                          value={profile.bankLast4}
+                          onChange={(e) => setProfile({ ...profile, bankLast4: e.target.value })}
+                          className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-border pt-5 space-y-4">
+                    <h3 className="text-sm font-medium text-text-primary">Connected Settlement Wallets</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-caption text-text-secondary mb-1">EVM (ETH / Base / Polygon)</label>
+                        <input
+                          type="text"
+                          value={profile.evmWallet}
+                          onChange={(e) => setProfile({ ...profile, evmWallet: e.target.value })}
+                          className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-caption text-text-secondary mb-1">Solana</label>
+                        <input
+                          type="text"
+                          value={profile.solanaWallet}
+                          onChange={(e) => setProfile({ ...profile, solanaWallet: e.target.value })}
+                          className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-caption text-text-secondary mb-1">NEAR Account</label>
+                        <input
+                          type="text"
+                          value={profile.nearAccount}
+                          onChange={(e) => setProfile({ ...profile, nearAccount: e.target.value })}
+                          className="w-full h-10 px-3 bg-bg border border-border focus:border-accent rounded-button text-sm font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-3 pt-2">
+                    {profileSaved && (
+                      <span className="text-caption text-accent">Profile saved</span>
+                    )}
+                    <motion.button
+                      whileTap={{ scale: 0.98 }}
+                      type="submit"
+                      className="px-4 py-2 bg-accent hover:bg-accent-hover text-[#07080A] text-sm font-semibold rounded-button transition-colors"
+                    >
+                      Save Profile
+                    </motion.button>
+                  </div>
+                </form>
               </motion.div>
             )}
           </AnimatePresence>
