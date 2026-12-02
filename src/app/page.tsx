@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Landmark, Play, ShieldCheck, Zap } from "lucide-react";
@@ -28,6 +28,18 @@ export default function HomePage() {
   const [activeRail, setActiveRail] = useState(RAILS[1]);
   const [simulating, setSimulating] = useState(false);
   const [settledCount, setSettledCount] = useState(42);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused || simulating) return;
+    const timer = setInterval(() => {
+      setActiveRail((prev) => {
+        const idx = RAILS.findIndex((r) => r.id === prev.id);
+        return RAILS[(idx + 1) % RAILS.length];
+      });
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [isPaused, simulating]);
 
   const triggerSimulation = () => {
     if (simulating) return;
@@ -72,16 +84,8 @@ export default function HomePage() {
       </motion.nav>
 
       {/* Asymmetric Split Hero */}
-      <main className="relative flex-1 flex flex-col justify-center px-6 py-16 space-y-24">
-        {/* Subtle Embossed Logo Watermark */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none select-none fixed inset-0 flex items-center justify-center z-0 opacity-[0.045]"
-        >
-          <BrandLogo size={240} />
-        </div>
-
-        <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <main className="flex-1 flex flex-col justify-center px-6 py-16 space-y-24">
+        <div className="max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -152,7 +156,11 @@ export default function HomePage() {
             {/* Subtle Emerald Ambient Glow */}
             <div className="absolute -inset-6 bg-accent/5 blur-3xl rounded-full pointer-events-none" />
 
-            <div className="relative bg-bg-surface border border-border rounded-card p-6 space-y-5">
+            <div
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              className="relative bg-bg-surface border border-border rounded-card p-6 space-y-5"
+            >
               <div className="flex items-center justify-between">
                 <span className="text-caption font-mono uppercase tracking-wider text-text-tertiary">
                   Interactive Rail Router

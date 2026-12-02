@@ -214,23 +214,67 @@ export default function DashboardPage() {
 
   if (!summary) return null;
 
+  const navItems: { id: Tab; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "invoices", label: "Invoices" },
+    { id: "payouts", label: "Vendor Payouts" },
+    { id: "withdrawals", label: "Bank Withdrawals" },
+    { id: "profile", label: "Business Profile" },
+  ];
+
   return (
-    <div className="min-h-screen flex">
-      {/* Sidebar */}
-      <aside className="w-[240px] border-r border-border p-6 flex flex-col gap-6 shrink-0">
+    <div className="min-h-screen flex flex-col md:flex-row">
+      {/* Mobile Header + Horizontal Tab Strip */}
+      <div className="md:hidden border-b border-border bg-bg-surface/90 backdrop-blur-md sticky top-0 z-30">
+        <div className="px-4 py-3 flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2">
+            <BrandLogo size={28} />
+            <span className="font-semibold text-sm">VoltPay</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/pay/demo"
+              className="px-2.5 py-1 rounded-badge bg-accent/15 text-accent text-xs font-medium"
+            >
+              Checkout
+            </Link>
+            <Link
+              href="/"
+              className="px-2.5 py-1 rounded-badge border border-border text-xs text-text-secondary"
+            >
+              ← Home
+            </Link>
+          </div>
+        </div>
+        <div className="px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
+          {navItems.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`px-3 py-1.5 rounded-button text-xs whitespace-nowrap transition-colors ${
+                  active
+                    ? "bg-bg-elevated text-text-primary border border-border"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-[240px] border-r border-border p-6 flex-col gap-6 shrink-0">
         <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
           <BrandLogo size={32} />
           <span className="font-semibold">VoltPay</span>
         </Link>
 
         <nav className="flex flex-col gap-1">
-          {[
-            { id: "overview" as Tab, label: "Overview" },
-            { id: "invoices" as Tab, label: "Invoices" },
-            { id: "payouts" as Tab, label: "Vendor Payouts" },
-            { id: "withdrawals" as Tab, label: "Bank Withdrawals" },
-            { id: "profile" as Tab, label: "Business Profile" },
-          ].map((item) => {
+          {navItems.map((item) => {
             const active = activeTab === item.id;
             return (
               <button
@@ -286,7 +330,7 @@ export default function DashboardPage() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="flex-1 p-4 sm:p-8 overflow-auto">
         <div className="max-w-[960px] space-y-8">
           {/* Header */}
           <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -398,10 +442,10 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Recent Transactions */}
-                <div className="bg-bg-surface border border-border rounded-card p-6">
+                <div className="bg-bg-surface border border-border rounded-card p-4 sm:p-6">
                   <h2 className="text-heading-m mb-4">Recent Transactions</h2>
-                  <div className="space-y-0.5">
-                    <div className="grid grid-cols-[1fr_120px_120px_100px] gap-4 px-3 py-2 text-caption text-text-tertiary uppercase tracking-wide">
+                  <div className="space-y-1">
+                    <div className="hidden sm:grid sm:grid-cols-[1fr_120px_120px_100px] gap-4 px-3 py-2 text-caption text-text-tertiary uppercase tracking-wide">
                       <span>Description</span>
                       <span>Rail</span>
                       <span className="text-right">Amount</span>
@@ -413,17 +457,17 @@ export default function DashboardPage() {
                       return (
                         <div
                           key={payment.id}
-                          className={`grid grid-cols-[1fr_120px_120px_100px] gap-4 px-3 py-3 rounded-button ${
+                          className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_120px_120px_100px] gap-2 sm:gap-4 px-3 py-3 rounded-button ${
                             i % 2 === 0 ? "bg-transparent" : "bg-[#0F0F0F]"
                           } hover:bg-bg-elevated transition-colors`}
                         >
-                          <div>
-                            <div className="text-sm">{payment.description}</div>
+                          <div className="min-w-0">
+                            <div className="text-sm truncate">{payment.description}</div>
                             <div className="text-caption text-text-tertiary">
                               {new Date(payment.created_at).toLocaleDateString()}
                             </div>
                           </div>
-                          <div className="flex items-center">
+                          <div className="flex items-center sm:order-none order-3">
                             {chain && (
                               <span
                                 className="px-2 py-0.5 rounded-badge text-[11px] font-medium uppercase"
@@ -436,10 +480,10 @@ export default function DashboardPage() {
                               </span>
                             )}
                           </div>
-                          <div className="text-right font-mono text-sm tabular-nums">
+                          <div className="text-right font-mono text-sm tabular-nums sm:order-none order-2">
                             {formatUSD(payment.amount_cents)}
                           </div>
-                          <div className="text-right">
+                          <div className="text-right sm:order-none order-4">
                             <span
                               className={`px-2 py-0.5 rounded-badge text-[11px] font-medium uppercase ${statusColor(payment.status)}`}
                             >
