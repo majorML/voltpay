@@ -72,8 +72,16 @@ export default function HomePage() {
       </motion.nav>
 
       {/* Asymmetric Split Hero */}
-      <main className="flex-1 flex flex-col justify-center px-6 py-16 space-y-24">
-        <div className="max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <main className="relative flex-1 flex flex-col justify-center px-6 py-16 space-y-24">
+        {/* Subtle Embossed Logo Watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none fixed inset-0 flex items-center justify-center z-0 opacity-[0.045]"
+        >
+          <BrandLogo size={240} />
+        </div>
+
+        <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
