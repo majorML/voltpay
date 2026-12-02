@@ -218,9 +218,17 @@ export default function DashboardPage() {
     <div className="min-h-screen flex">
       {/* Sidebar */}
       <aside className="w-[240px] border-r border-border p-6 flex flex-col gap-6 shrink-0">
-        <div className="flex items-center gap-2.5">
-          <BrandLogo size={32} />
-          <span className="font-semibold">VoltPay</span>
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+            <BrandLogo size={32} />
+            <span className="font-semibold">VoltPay</span>
+          </Link>
+          <Link
+            href="/"
+            className="px-2 py-1 rounded-badge border border-border hover:border-border-active text-[11px] text-text-secondary hover:text-text-primary transition-colors"
+          >
+            ← Home
+          </Link>
         </div>
 
         <nav className="flex flex-col gap-1">
@@ -267,7 +275,7 @@ export default function DashboardPage() {
               <div className="text-xs font-medium text-text-primary truncate">
                 {profile.businessName}
               </div>
-              <div className="text-[11px] text-accent">KYB Verified</div>
+              <div className="text-[11px] text-accent">Verified Business</div>
             </div>
           </button>
           <Link
@@ -275,12 +283,6 @@ export default function DashboardPage() {
             className="block text-caption text-accent hover:text-accent-hover transition-colors"
           >
             Open Live Checkout →
-          </Link>
-          <Link
-            href="/"
-            className="block text-caption text-text-tertiary hover:text-text-secondary transition-colors"
-          >
-            ← Back to Home
           </Link>
         </div>
       </aside>
@@ -322,7 +324,7 @@ export default function DashboardPage() {
                 }}
                 className="px-4 py-2 bg-accent hover:bg-accent-hover text-[#07080A] text-sm font-semibold rounded-button transition-colors"
               >
-                + New Payment Link
+                + Receive Payment
               </motion.button>
             </div>
           </div>
@@ -619,7 +621,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <span className="px-2.5 py-1 rounded-badge text-xs font-medium bg-accent/15 text-accent">
-                    KYB Verified
+                    Verified Business
                   </span>
                 </div>
 
