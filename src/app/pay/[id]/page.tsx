@@ -80,8 +80,38 @@ export default function CheckoutPage({
       }).then((r) => r.json());
 
       setTimeout(() => {
-        setTxHash(res.payment?.tx_hash || null);
+        const confirmedTxHash = res.payment?.tx_hash || null;
+        setTxHash(confirmedTxHash);
         setStatus("confirmed");
+        try {
+          const entryId = id === "demo" ? `demo-${Date.now()}` : id;
+          const stored = JSON.parse(localStorage.getItem("vp_confirmed_payments") || "[]");
+          const exists = Array.isArray(stored) && stored.some((p: { id: string }) => p.id === entryId);
+          if (!exists) {
+            const next = [
+              {
+                id: entryId,
+                merchant_id: "demo-merchant",
+                amount_cents: res.payment?.amount_cents ?? payment?.amount_cents ?? 25000,
+                description: res.payment?.description ?? payment?.description ?? "B2B Payment",
+                status: "confirmed",
+                chain: selectedChain,
+                tx_hash: confirmedTxHash,
+                payer_address: null,
+                crypto_amount: null,
+                stripe_session_id: null,
+                invoice_id: null,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+                expires_at: new Date().toISOString(),
+              },
+              ...(Array.isArray(stored) ? stored : []),
+            ];
+            localStorage.setItem("vp_confirmed_payments", JSON.stringify(next.slice(0, 25)));
+          }
+        } catch {
+          // ignore storage errors
+        }
       }, 900);
     } catch {
       setStatus("selecting");

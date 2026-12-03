@@ -89,9 +89,57 @@ export default function DashboardPage() {
         fetch("/api/payouts").then((r) => r.json()),
         fetch("/api/withdrawals").then((r) => r.json()),
       ]);
-      setSummary(sumRes);
+
+      let mergedSummary = sumRes as DashboardSummary;
+      let mergedPayouts: VendorPayout[] = payRes.payouts || [];
+
+      try {
+        const localConfirmed = JSON.parse(localStorage.getItem("vp_confirmed_payments") || "[]");
+        if (Array.isArray(localConfirmed) && localConfirmed.length > 0 && mergedSummary) {
+          const existingIds = new Set((mergedSummary.recent_payments || []).map((p) => p.id));
+          const extra = localConfirmed.filter((p) => p && !existingIds.has(p.id));
+          if (extra.length > 0) {
+            const extraCents = extra.reduce((s, p) => s + (Number(p.amount_cents) || 0), 0);
+            const nextByChain = { ...(mergedSummary.by_chain || {}) };
+            for (const p of extra) {
+              const c = (p.chain || "stripe") as ChainId;
+              if (!nextByChain[c]) nextByChain[c] = { count: 0, amount_cents: 0 };
+              nextByChain[c] = {
+                count: nextByChain[c].count + 1,
+                amount_cents: nextByChain[c].amount_cents + (Number(p.amount_cents) || 0),
+              };
+            }
+            mergedSummary = {
+              ...mergedSummary,
+              total_revenue_cents: mergedSummary.total_revenue_cents + extraCents,
+              available_balance_cents: mergedSummary.available_balance_cents + extraCents,
+              total_transactions: mergedSummary.total_transactions + extra.length,
+              by_chain: nextByChain,
+              recent_payments: [...extra, ...(mergedSummary.recent_payments || [])].slice(0, 10),
+            };
+          }
+        }
+
+        const localPayouts = JSON.parse(localStorage.getItem("vp_payouts") || "[]");
+        if (Array.isArray(localPayouts) && localPayouts.length > 0) {
+          const serverPayoutIds = new Set(mergedPayouts.map((p) => p.id));
+          const extraPayouts = localPayouts.filter((p) => p && !serverPayoutIds.has(p.id));
+          if (extraPayouts.length > 0) {
+            const extraOutCents = extraPayouts.reduce((s, p) => s + (Number(p.amount_cents) || 0), 0);
+            mergedPayouts = [...extraPayouts, ...mergedPayouts];
+            mergedSummary = {
+              ...mergedSummary,
+              available_balance_cents: Math.max(0, mergedSummary.available_balance_cents - extraOutCents),
+            };
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+
+      setSummary(mergedSummary);
       setInvoices(invRes.invoices || []);
-      setPayouts(payRes.payouts || []);
+      setPayouts(mergedPayouts);
       setWithdrawals(wdRes.withdrawals || []);
     } catch {
       // ignore
@@ -198,6 +246,15 @@ export default function DashboardPage() {
     if (!res.ok) {
       setPayoutError(data.error || "Failed to send payout");
       return;
+    }
+    try {
+      if (data.payout) {
+        const stored = JSON.parse(localStorage.getItem("vp_payouts") || "[]");
+        const next = [data.payout, ...(Array.isArray(stored) ? stored : [])];
+        localStorage.setItem("vp_payouts", JSON.stringify(next.slice(0, 25)));
+      }
+    } catch {
+      // ignore
     }
     setShowPayVendor(false);
     setActiveTab("payouts");
