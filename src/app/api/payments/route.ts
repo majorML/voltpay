@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       payment_id: payment.id,
-      checkout_url: `/pay/${payment.id}`,
+      checkout_url: `/pay/${payment.id}?a=${payment.amount_cents}&d=${encodeURIComponent(payment.description)}`,
       status: payment.status,
     });
   } catch (err) {

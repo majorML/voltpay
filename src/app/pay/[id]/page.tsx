@@ -31,7 +31,8 @@ export default function CheckoutPage({
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/payments/${id}`)
+    const qs = typeof window !== "undefined" ? window.location.search : "";
+    fetch(`/api/payments/${id}${qs}`)
       .then((r) => {
         if (!r.ok) throw new Error("Not found");
         return r.json();
@@ -71,7 +72,11 @@ export default function CheckoutPage({
       const res = await fetch(`/api/payments/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chain: selectedChain }),
+        body: JSON.stringify({
+          chain: selectedChain,
+          amount_cents: payment?.amount_cents,
+          description: payment?.description,
+        }),
       }).then((r) => r.json());
 
       setTimeout(() => {

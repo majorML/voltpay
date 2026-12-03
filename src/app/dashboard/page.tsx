@@ -532,7 +532,7 @@ export default function DashboardPage() {
                           <div className="font-mono text-sm tabular-nums">{formatUSD(inv.total_cents)}</div>
                           {inv.payment_id && (
                             <Link
-                              href={`/pay/${inv.payment_id}`}
+                              href={`/pay/${inv.payment_id}?a=${inv.total_cents}&d=${encodeURIComponent(`${inv.number} — ${inv.client_name}`)}`}
                               className="px-2.5 py-1 bg-accent/20 text-accent hover:bg-accent/30 rounded-badge text-xs font-medium transition-colors"
                             >
                               Pay Link →
